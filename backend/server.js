@@ -23,7 +23,7 @@ db.connect(err => {
 });
 
 app.get('/', (req, res) => {
-  res.json("Hello! The TasteBuds Backend is running successfully.");
+  res.json("Hello! The Backend is running successfully.");
 });
 
 app.get('/api/menu', (req, res) => {
