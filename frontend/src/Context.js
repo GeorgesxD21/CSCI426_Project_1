@@ -13,6 +13,8 @@ export const AppProvider = ({ children }) => {
 
   const fetchMenu = async () => {
     try {
+      console.log(`Fetching menu from: ${API_URL}/menu`);
+      
       const res = await axios.get(`${API_URL}/menu`);
       setMenuItems(res.data);
     } catch (err) {
@@ -21,15 +23,19 @@ export const AppProvider = ({ children }) => {
   };
 
   useEffect(() => {
+    if (window.location.hostname !== 'localhost' && API_URL.includes('localhost')) {
+      console.warn("⚠️ CRITICAL WARNING: You are running on a deployed site, but the API_URL is pointing to localhost.");
+      console.warn("Did you forget to set the 'REACT_APP_API_URL' environment variable in Render?");
+    }
+    
     fetchMenu();
-
   }, []);
 
   const login = async (email, password) => {
     try {
       const res = await axios.post(`${API_URL}/login`, { email, password });
-      setUser(res.data);
-      return res.data;  
+      setUser(res.data); 
+      return res.data;   
     } catch (err) {
       console.error(err);
       alert(err.response?.data || "Login failed");
@@ -66,7 +72,6 @@ export const AppProvider = ({ children }) => {
   const placeOrder = async () => {
     if (!user) return alert("Please login to place an order.");
     if (cart.length === 0) return alert("Cart is empty.");
-
 
     let total = 0;
     cart.forEach(item => total += item.price);
