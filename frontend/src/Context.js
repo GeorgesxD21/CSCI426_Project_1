@@ -8,7 +8,8 @@ export const AppProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [menuItems, setMenuItems] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
-  const API_URL = 'http://localhost:3001/api';
+
+  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
   const fetchMenu = async () => {
     try {
       const res = await axios.get(`${API_URL}/menu`);
@@ -21,11 +22,12 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     fetchMenu();
   }, []);
+
   const login = async (email, password) => {
     try {
       const res = await axios.post(`${API_URL}/login`, { email, password });
       setUser(res.data); 
-      return res.data; 
+      return res.data;  
     } catch (err) {
       console.error(err);
       alert(err.response?.data || "Login failed");
@@ -62,17 +64,15 @@ export const AppProvider = ({ children }) => {
   const placeOrder = async () => {
     if (!user) return alert("Please login to place an order.");
     if (cart.length === 0) return alert("Cart is empty.");
-
     let total = 0;
     cart.forEach(item => total += item.price);
 
     try {
-      await axios.post(`${API_URL}/orders`, {
-        userId: user.id, 
+        userId: user.id, /
         total: total
       });
       alert("Order placed successfully!");
-      setCart([]); 
+      setCart([]);
     } catch (err) {
       console.error(err);
       alert("Error placing order");
@@ -85,7 +85,7 @@ export const AppProvider = ({ children }) => {
       user, login, signup, logout, 
       menuItems, fetchMenu, 
       selectedItem, setSelectedItem,
-      placeOrder, API_URL  
+      placeOrder, API_URL 
     }}>
       {children}
     </AppContext.Provider>
