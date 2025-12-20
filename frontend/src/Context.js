@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect } from 'react';
+import { createContext, useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 
 export const AppContext = createContext();
@@ -9,9 +9,9 @@ export const AppProvider = ({ children }) => {
   const [menuItems, setMenuItems] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
 
-  const API_URL = process.env.REACT_APP_API_URL;
+  const API_URL = process.env.REACT_APP_API_URL ;
 
-  const fetchMenu = async () => {
+  const fetchMenu = useCallback(async () => {
     try {
       console.log(`Fetching menu from: ${API_URL}/menu`);
       
@@ -20,22 +20,16 @@ export const AppProvider = ({ children }) => {
     } catch (err) {
       console.error("Error fetching menu:", err);
     }
-  };
-
-  useEffect(() => {
-    if (window.location.hostname !== 'localhost' && API_URL.includes('localhost')) {
-      console.warn("⚠️ CRITICAL WARNING: You are running on a deployed site, but the API_URL is pointing to localhost.");
-      console.warn("Did you forget to set the 'REACT_APP_API_URL' environment variable in Render?");
-    }
+  }, [API_URL]);
     
     fetchMenu();
-  }, []);
+  }, [fetchMenu, API_URL]);
 
   const login = async (email, password) => {
     try {
       const res = await axios.post(`${API_URL}/login`, { email, password });
       setUser(res.data); 
-      return res.data;   
+      return res.data; 
     } catch (err) {
       console.error(err);
       alert(err.response?.data || "Login failed");
