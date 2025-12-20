@@ -1,18 +1,20 @@
-import express from "express";
-import mysql from "mysql";
-import cors from "cors";
-import multer from "multer";
-import path from "path";
+const express = require('express');
+const mysql = require('mysql');
+const cors = require('cors');
+const multer = require('multer'); 
+const path = require('path');
 
 const app = express();
 app.use(cors());
 app.use(express.json()); 
 
 const db = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',      
-  password: '',      
-  database: 'georges_restocafe'
+  host: 'mysql-1bf70bfe-georgesrestocafe.e.aivencloud.com'
+  user: 'avnadmin' ,
+  password: 'AVNS_8g_nliscqMQHV4fZ6JS' ,
+  database: 'defaultdb',
+  port: 17163,
+  connectTimeout: 20000 
 });
 
 db.connect(err => {
@@ -20,11 +22,9 @@ db.connect(err => {
   else console.log('Connected to MySQL Database');
 });
 
-
 app.get('/', (req, res) => {
-  res.json("Hello! The Backend is running successfully.");
+  res.json("Hello! The TasteBuds Backend is running successfully.");
 });
-
 
 app.get('/api/menu', (req, res) => {
   const sql = "SELECT * FROM menu_items";
@@ -46,11 +46,10 @@ app.post('/api/menu', (req, res) => {
 app.put('/api/menu/:id', (req, res) => {
   const sql = "UPDATE menu_items SET `price` = ? WHERE id = ?";
   db.query(sql, [req.body.price, req.params.id], (err, data) => {
-    if(err) return res.json(err);
+    if(err) return res.status(500).json(err);
     return res.json("Price updated");
   });
 });
-
 
 app.put('/api/menu/:id/hidden', (req, res) => {
   const sql = "UPDATE menu_items SET `hidden` = ? WHERE id = ?";
@@ -59,7 +58,6 @@ app.put('/api/menu/:id/hidden', (req, res) => {
     return res.json("Visibility updated");
   });
 });
-
 
 app.post('/api/signup', (req, res) => {
   const sql = "INSERT INTO users (`full_name`, `email`, `password`) VALUES (?, ?, ?)";
@@ -82,7 +80,6 @@ app.post('/api/login', (req, res) => {
   });
 });
 
-
 app.post('/api/orders', (req, res) => {
   const sql = "INSERT INTO orders (`user_id`, `total`, `status`) VALUES (?, ?, ?)";
   const values = [req.body.userId, req.body.total, 'Pending'];
@@ -100,7 +97,6 @@ app.get('/api/orders', (req, res) => {
   });
 });
 
-
 app.put('/api/orders/:id', (req, res) => {
   const sql = "UPDATE orders SET `status` = ? WHERE id = ?";
   const status = req.body.status;
@@ -116,7 +112,6 @@ app.put('/api/orders/:id', (req, res) => {
     return res.json("Status updated");
   });
 });
-
 
 app.post('/api/messages', (req, res) => {
   const sql = "INSERT INTO messages (`name`, `email`, `message`) VALUES (?, ?, ?)";
@@ -135,6 +130,6 @@ app.get('/api/messages', (req, res) => {
   });
 });
 
-app.listen(3001, () => {
-  console.log("Server running on port 3001");
+app.listen(17163, () => {
+  console.log(`Server running on port ${PORT}`);
 });
