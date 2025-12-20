@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { AppContext } from '../Context'; 
 import StarIcon from '@mui/icons-material/Star';
@@ -11,50 +11,49 @@ const HomePage = () => {
   const { menuItems } = useContext(AppContext); 
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  const nextSlide = useCallback(() => {
+    if (menuItems.length > 0) {
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % menuItems.length);
+    }
+  }, [menuItems.length]);
+
+  const prevSlide = useCallback(() => {
+    if (menuItems.length > 0) {
+      setCurrentIndex((prevIndex) => (prevIndex === 0 ? menuItems.length - 1 : prevIndex - 1));
+    }
+  }, [menuItems.length]);
+
   useEffect(() => {
     if (menuItems.length === 0) return;
 
     const interval = setInterval(() => {
       nextSlide();
-    }, 4000);
+    }, 4000); 
 
     return () => clearInterval(interval);
-  }, [currentIndex, menuItems]);
-
-  const nextSlide = () => {
-    if (menuItems.length > 0) {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % menuItems.length);
-    }
-  };
-
-  const prevSlide = () => {
-    if (menuItems.length > 0) {
-      setCurrentIndex((prevIndex) => (prevIndex === 0 ? menuItems.length - 1 : prevIndex - 1));
-    }
-  };
+  }, [nextSlide, menuItems.length]);
 
   return (
     <div>
-      {}
       <section 
+        className="hero" 
         style={{ 
           display: 'flex', 
           flexDirection: 'column', 
           alignItems: 'center', 
           justifyContent: 'center', 
-          minHeight: '400px',
+          minHeight: '400px', 
           padding: '60px 20px', 
-          textAlign: 'center', 
-          backgroundColor:'#fdacac80'
+          textAlign: 'center' 
         }}
       >
-        <h1 style={{ fontSize: '48px', marginBottom: '15px', color: '#b71c1c' }}>Welcome to George's Resto-Cafe</h1>
-        <p style={{ fontSize: '24px', marginBottom: '30px', color: '#444', maxWidth: '600px' }}>
+        <h1 style={{ fontSize: '3rem', marginBottom: '15px', color: '#b71c1c' }}>Welcome to TasteBuds</h1>
+        <p style={{ fontSize: '1.5rem', marginBottom: '30px', color: '#444', maxWidth: '600px' }}>
           Simple ingredients, fresh flavors, delivered delicious.
         </p>
         
         <Link to="/menu">
-          <button className="btn btn-primary" style={{ padding: '15px 40px', fontSize: '20px' }}>
+          <button className="btn btn-primary" style={{ padding: '15px 40px', fontSize: '1.2rem', borderRadius: '30px' }}>
             View Menu
           </button>
         </Link>
@@ -72,6 +71,7 @@ const HomePage = () => {
             margin: '0 auto', 
             borderRadius: '20px', 
             overflow: 'hidden', 
+            boxShadow: '0 10px 30px rgba(0,0,0,0.1)' 
           }}>
             
             <div style={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -103,6 +103,7 @@ const HomePage = () => {
                 {menuItems[currentIndex].name}
               </h3>
               <p style={{ margin: '5px 0 0 0', fontSize: '1.2rem', fontWeight: 'bold', color: '#ffcdd2' }}>
+                ${menuItems[currentIndex].price}
               </p>
             </div>
 
@@ -110,11 +111,11 @@ const HomePage = () => {
               onClick={prevSlide}
               style={{
                 position: 'absolute', top: '50%', left: '20px', transform: 'translateY(-50%)',
-                background: 'rgba(255,255,255)', 
+                background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(5px)',
                 border: 'none', borderRadius: '50%', 
                 width: '50px', height: '50px', cursor: 'pointer', 
-                display: 'flex', alignItems: 'center', justifyContent: 'center'
-
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                zIndex: 10, transition: 'background 0.3s'
               }}
               onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.4)'}
               onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
@@ -125,12 +126,12 @@ const HomePage = () => {
             <button 
               onClick={nextSlide}
               style={{
-                position: 'absolute', top: '50%', right: '20px',
+                position: 'absolute', top: '50%', right: '20px', transform: 'translateY(-50%)',
                 background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(5px)',
                 border: 'none', borderRadius: '50%', 
                 width: '50px', height: '50px', cursor: 'pointer', 
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-            
+                zIndex: 10, transition: 'background 0.3s'
               }}
               onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.4)'}
               onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
