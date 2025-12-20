@@ -8,28 +8,38 @@ const app = express();
 app.use(cors());
 app.use(express.json()); 
 
-const db = mysql.createConnection({
-  host: process.env.DB_HOST,
+const db = mysql.createPool({
+  connectionLimit: 10, 
+  host: process.env.DB_HOST ,
   user: process.env.DB_USER ,
-  password: process.env.DB_PASSWORD,
+  password: process.env.DB_PASSWORD ,
   database: process.env.DB_NAME,
-  port: process.env.DB_PORT,
-  connectTimeout: 20000 
+  port: process.env.DB_PORT ,
+  connectTimeout: 20000,
+  waitForConnections: true,
+  queueLimit: 0
 });
 
-db.connect(err => {
-  if (err) console.error('Database connection failed:', err);
-  else console.log('Connected to MySQL Database');
+db.getConnection((err, connection) => {
+  if (err) {
+    console.error('Error connecting to database:', err);
+  } else {
+    console.log('Successfully connected to MySQL Database via Pool');
+    connection.release(); 
+  }
 });
 
 app.get('/', (req, res) => {
-  res.json("Hello! The Backend is running successfully.");
+  res.json("Hello! The TasteBuds Backend is running successfully.");
 });
 
 app.get('/api/menu', (req, res) => {
   const sql = "SELECT * FROM menu_items";
   db.query(sql, (err, data) => {
-    if (err) return res.status(500).json(err);
+    if (err) {
+      console.error("Database Error (Get Menu):", err);
+      return res.status(500).json(err);
+    }
     return res.json(data);
   });
 });
@@ -130,7 +140,7 @@ app.get('/api/messages', (req, res) => {
   });
 });
 
-const PORT = process.env.PORT ;
+const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
