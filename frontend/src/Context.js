@@ -1,0 +1,93 @@
+import { createContext, useState, useEffect } from 'react';
+import axios from 'axios';
+
+export const AppContext = createContext();
+
+export const AppProvider = ({ children }) => {
+  const [cart, setCart] = useState([]);
+  const [user, setUser] = useState(null);
+  const [menuItems, setMenuItems] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const API_URL = 'http://localhost:3001/api';
+  const fetchMenu = async () => {
+    try {
+      const res = await axios.get(`${API_URL}/menu`);
+      setMenuItems(res.data);
+    } catch (err) {
+      console.error("Error fetching menu:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchMenu();
+  }, []);
+  const login = async (email, password) => {
+    try {
+      const res = await axios.post(`${API_URL}/login`, { email, password });
+      setUser(res.data); 
+      return res.data; 
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data || "Login failed");
+      return null;
+    }
+  };
+
+  const signup = async (email, password, name) => {
+    try {
+      await axios.post(`${API_URL}/signup`, { email, password, name });
+      return true;
+    } catch (err) {
+      console.error(err);
+      alert("Error signing up");
+      return false;
+    }
+  };
+
+  const logout = () => {
+    setUser(null);
+    setCart([]);
+    alert("Logged out");
+  };
+
+  const addToCart = (item) => {
+    setCart([...cart, item]);
+    alert(`${item.name} added to cart!`);
+  };
+
+  const removeFromCart = (index) => {
+    setCart(cart.filter((_, i) => i !== index));
+  };
+
+  const placeOrder = async () => {
+    if (!user) return alert("Please login to place an order.");
+    if (cart.length === 0) return alert("Cart is empty.");
+
+    let total = 0;
+    cart.forEach(item => total += item.price);
+
+    try {
+      await axios.post(`${API_URL}/orders`, {
+        userId: user.id, 
+        total: total
+      });
+      alert("Order placed successfully!");
+      setCart([]); 
+    } catch (err) {
+      console.error(err);
+      alert("Error placing order");
+    }
+  };
+
+  return (
+    <AppContext.Provider value={{ 
+      cart, addToCart, removeFromCart, 
+      user, login, signup, logout, 
+      menuItems, fetchMenu, 
+      selectedItem, setSelectedItem,
+      placeOrder, API_URL  
+    }}>
+      {children}
+    </AppContext.Provider>
+  );
+};
