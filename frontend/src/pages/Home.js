@@ -44,16 +44,17 @@ const HomePage = () => {
           justifyContent: 'center', 
           minHeight: '400px', 
           padding: '60px 20px', 
-          textAlign: 'center' 
+          textAlign: 'center' ,
+          backgroundColor:'#fdacac80'
         }}
       >
-        <h1 style={{ fontSize: '3rem', marginBottom: '15px', color: '#b71c1c' }}>Welcome to TasteBuds</h1>
+        <h1 style={{ fontSize: '3rem', marginBottom: '15px', color: '#b71c1c' }}>Welcome to George's RestoCafe</h1>
         <p style={{ fontSize: '1.5rem', marginBottom: '30px', color: '#444', maxWidth: '600px' }}>
           Simple ingredients, fresh flavors, delivered delicious.
         </p>
         
         <Link to="/menu">
-          <button className="btn btn-primary" style={{ padding: '15px 40px', fontSize: '1.2rem', borderRadius: '30px' }}>
+          <button className="btn btn-primary" style={{ padding: '15px 40px', fontSize: '1.2rem',  }}>
             View Menu
           </button>
         </Link>
