@@ -1,8 +1,8 @@
-const express = require('express');
-const mysql = require('mysql');
-const cors = require('cors');
-const multer = require('multer'); 
-const path = require('path');
+import express from "express";
+import mysql from "mysql";
+import cors from "cors";
+import multer from "multer";
+import path from "path";
 
 const app = express();
 app.use(cors());
