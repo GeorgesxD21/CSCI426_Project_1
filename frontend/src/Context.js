@@ -9,7 +9,7 @@ export const AppProvider = ({ children }) => {
   const [menuItems, setMenuItems] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
 
-  const API_URL = process.env.REACT_APP_API_URL ;
+  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
 
   const fetchMenu = useCallback(async () => {
     try {
@@ -21,6 +21,7 @@ export const AppProvider = ({ children }) => {
       console.error("Error fetching menu:", err);
     }
   }, [API_URL]);
+
     
     fetchMenu();
   }, [fetchMenu, API_URL]);
