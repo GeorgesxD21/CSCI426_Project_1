@@ -9,11 +9,11 @@ app.use(cors());
 app.use(express.json()); 
 
 const db = mysql.createConnection({
-  host: 'mysql-1bf70bfe-georgesrestocafe.e.aivencloud.com'
-  user: 'avnadmin' ,
-  password: 'AVNS_8g_nliscqMQHV4fZ6JS' ,
-  database: 'defaultdb',
-  port: 17163,
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER ,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  port: process.env.DB_PORT,
   connectTimeout: 20000 
 });
 
@@ -130,6 +130,7 @@ app.get('/api/messages', (req, res) => {
   });
 });
 
-app.listen(17163, () => {
+const PORT = process.env.PORT ;
+app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
