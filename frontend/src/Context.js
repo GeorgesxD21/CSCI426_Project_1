@@ -22,6 +22,12 @@ export const AppProvider = ({ children }) => {
     }
   }, [API_URL]);
 
+  useEffect(() => {
+    // Safety Check for deployment configuration
+    if (window.location.hostname !== 'localhost' && API_URL.includes('localhost')) {
+      console.warn("⚠️ CRITICAL WARNING: You are running on a deployed site, but the API_URL is pointing to localhost.");
+      console.warn("Did you forget to set the 'REACT_APP_API_URL' environment variable in Render?");
+    }
     
     fetchMenu();
   }, [fetchMenu, API_URL]);
