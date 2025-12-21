@@ -11,11 +11,11 @@ app.use(express.json());
 
 const db = mysql.createPool({
   connectionLimit: 5,
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'defaultdb',
-  port: process.env.DB_PORT || 3306,
+  host: process.env.DB_HOST ,
+  user: process.env.DB_USER ,
+  password: process.env.DB_PASSWORD ,
+  database: process.env.DB_NAME ,
+  port: process.env.DB_PORT,
   connectTimeout: 20000,
   ssl: {
     rejectUnauthorized: false
@@ -24,9 +24,9 @@ const db = mysql.createPool({
 
 db.getConnection((err, connection) => {
   if (err) {
-    console.error('❌ FATAL: Error connecting to database:', err.code, err.message);
+    console.error('  FATAL: Error connecting to database:', err.code, err.message);
   } else {
-    console.log('✅ Successfully connected to MySQL Database via Pool');
+    console.log('Successfully connected to MySQL Database via Pool');
     connection.release();
   }
 });
@@ -39,7 +39,7 @@ app.get('/api/menu', (req, res) => {
   const sql = "SELECT * FROM menu_items";
   db.query(sql, (err, data) => {
     if (err) {
-      console.error("❌ DATABASE ERROR (Get Menu):", err.sqlMessage || err.code);
+      console.error("  DATABASE ERROR (Get Menu):", err.sqlMessage || err.code);
       return res.status(500).json({ error: "Database failed to fetch menu", details: err });
     }
     return res.json(data);
@@ -51,7 +51,7 @@ app.post('/api/menu', (req, res) => {
   const values = [req.body.name, req.body.price, req.body.category, req.body.description, req.body.image];
   db.query(sql, values, (err, data) => {
     if(err) {
-      console.error("❌ DATABASE ERROR (Add Item):", err);
+      console.error("  DATABASE ERROR (Add Item):", err);
       return res.status(500).json(err);
     }
     return res.json("Item added successfully");
@@ -79,7 +79,7 @@ app.post('/api/signup', (req, res) => {
   const values = [req.body.name, req.body.email, req.body.password];
   db.query(sql, values, (err, data) => {
     if(err) {
-      console.error("❌ DATABASE ERROR (Signup):", err);
+      console.error("  DATABASE ERROR (Signup):", err);
       return res.status(500).json(err);
     }
     return res.json("User registered");
@@ -90,7 +90,7 @@ app.post('/api/login', (req, res) => {
   const sql = "SELECT * FROM users WHERE email = ? AND password = ?";
   db.query(sql, [req.body.email, req.body.password], (err, data) => {
     if(err) {
-      console.error("❌ DATABASE ERROR (Login):", err);
+      console.error("  DATABASE ERROR (Login):", err);
       return res.status(500).json(err);
     }
     if(data.length > 0) {
@@ -106,7 +106,7 @@ app.post('/api/orders', (req, res) => {
   const values = [req.body.userId, req.body.total, 'Pending'];
   db.query(sql, values, (err, data) => {
     if(err) {
-      console.error("❌ DATABASE ERROR (Place Order):", err);
+      console.error("  DATABASE ERROR (Place Order):", err);
       return res.status(500).json(err);
     }
     return res.json("Order placed");
@@ -152,7 +152,7 @@ app.get('/api/messages', (req, res) => {
   });
 });
 
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
