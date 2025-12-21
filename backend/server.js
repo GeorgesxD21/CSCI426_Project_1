@@ -1,5 +1,5 @@
 import express from "express";
-import mysql from "mysql";
+import mysql from "mysql2";
 import cors from "cors";
 import multer from "multer";
 import path from "path";
@@ -7,18 +7,16 @@ import path from "path";
 
 const app = express();
 app.use(cors());
-app.use(express.json()); 
+app.use(express.json());
 
 const db = mysql.createPool({
-  connectionLimit: 5, 
+  connectionLimit: 5,
   host: process.env.DB_HOST || 'localhost',
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'tastebuds_db',
+  database: process.env.DB_NAME || 'defaultdb',
   port: process.env.DB_PORT || 3306,
   connectTimeout: 20000,
-  waitForConnections: true,
-  queueLimit: 0,
   ssl: {
     rejectUnauthorized: false
   }
@@ -26,10 +24,10 @@ const db = mysql.createPool({
 
 db.getConnection((err, connection) => {
   if (err) {
-    console.error('Error connecting to database:', err);
+    console.error('❌ FATAL: Error connecting to database:', err.code, err.message);
   } else {
-    console.log('Successfully connected to MySQL Database via Pool');
-    connection.release(); 
+    console.log('✅ Successfully connected to MySQL Database via Pool');
+    connection.release();
   }
 });
 
@@ -41,8 +39,8 @@ app.get('/api/menu', (req, res) => {
   const sql = "SELECT * FROM menu_items";
   db.query(sql, (err, data) => {
     if (err) {
-      console.error("Database Error (Get Menu):", err);
-      return res.status(500).json(err);
+      console.error("❌ DATABASE ERROR (Get Menu):", err.sqlMessage || err.code);
+      return res.status(500).json({ error: "Database failed to fetch menu", details: err });
     }
     return res.json(data);
   });
@@ -52,7 +50,10 @@ app.post('/api/menu', (req, res) => {
   const sql = "INSERT INTO menu_items (`name`, `price`, `category`, `description`, `image`) VALUES (?, ?, ?, ?, ?)";
   const values = [req.body.name, req.body.price, req.body.category, req.body.description, req.body.image];
   db.query(sql, values, (err, data) => {
-    if(err) return res.status(500).json(err);
+    if(err) {
+      console.error("❌ DATABASE ERROR (Add Item):", err);
+      return res.status(500).json(err);
+    }
     return res.json("Item added successfully");
   });
 });
@@ -77,7 +78,10 @@ app.post('/api/signup', (req, res) => {
   const sql = "INSERT INTO users (`full_name`, `email`, `password`) VALUES (?, ?, ?)";
   const values = [req.body.name, req.body.email, req.body.password];
   db.query(sql, values, (err, data) => {
-    if(err) return res.status(500).json(err);
+    if(err) {
+      console.error("❌ DATABASE ERROR (Signup):", err);
+      return res.status(500).json(err);
+    }
     return res.json("User registered");
   });
 });
@@ -85,9 +89,12 @@ app.post('/api/signup', (req, res) => {
 app.post('/api/login', (req, res) => {
   const sql = "SELECT * FROM users WHERE email = ? AND password = ?";
   db.query(sql, [req.body.email, req.body.password], (err, data) => {
-    if(err) return res.status(500).json(err);
+    if(err) {
+      console.error("❌ DATABASE ERROR (Login):", err);
+      return res.status(500).json(err);
+    }
     if(data.length > 0) {
-      return res.json(data[0]); 
+      return res.json(data[0]);
     } else {
       return res.status(401).json("Invalid credentials");
     }
@@ -98,7 +105,10 @@ app.post('/api/orders', (req, res) => {
   const sql = "INSERT INTO orders (`user_id`, `total`, `status`) VALUES (?, ?, ?)";
   const values = [req.body.userId, req.body.total, 'Pending'];
   db.query(sql, values, (err, data) => {
-    if(err) return res.status(500).json(err);
+    if(err) {
+      console.error("❌ DATABASE ERROR (Place Order):", err);
+      return res.status(500).json(err);
+    }
     return res.json("Order placed");
   });
 });
@@ -116,12 +126,10 @@ app.put('/api/orders/:id', (req, res) => {
   const status = req.body.status;
   const id = req.params.id;
 
-  console.log(`Updating Order #${id} to status: ${status}`); 
-
   db.query(sql, [status, id], (err, data) => {
     if(err) {
       console.error("Database Error:", err);
-      return res.status(500).json(err); 
+      return res.status(500).json(err);
     }
     return res.json("Status updated");
   });
